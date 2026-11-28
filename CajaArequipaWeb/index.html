@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banca en Línea | Caja Arequipa</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<body>
+
+<div class="d-flex" id="wrapper">
+    <!-- Sidebar Institucional -->
+    <div class="bg-dark text-white border-end" id="sidebar-wrapper" style="min-width: 250px; min-height: 100vh;">
+        <div class="sidebar-heading text-center py-4 fs-4 fw-bold border-bottom border-secondary">
+            <i class="bi bi-bank text-danger"></i> Caja Arequipa
+        </div>
+        <div class="list-group list-group-flush mt-3">
+            <a href="index.html" class="list-group-item list-group-item-action bg-dark text-white active border-0 py-3">
+                <i class="bi bi-arrow-left-right me-2"></i> Operaciones
+            </a>
+            <a href="consultas.html" class="list-group-item list-group-item-action bg-dark text-white border-0 py-3">
+                <i class="bi bi-search me-2"></i> Consultas BST
+            </a>
+            <a href="redagencias.html" class="list-group-item list-group-item-action bg-dark text-white border-0 py-3">
+                <i class="bi bi-diagram-3 me-2"></i> Red de Agencias
+            </a>
+        </div>
+    </div>
+
+    <!-- Contenido Principal -->
+    <div id="page-content-wrapper" class="w-100 bg-light">
+        <!-- Topbar -->
+        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom px-4 py-3 shadow-sm">
+            <div class="container-fluid">
+                <span class="navbar-brand mb-0 h1 fw-bold text-dark">Panel Transaccional</span>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="text-muted small">Agente Corresponsal: C</span>
+                    <div class="form-check form-switch fs-5 mb-0" title="Estado de conexión con el Servidor Central">
+                        <input class="form-check-input" type="checkbox" id="switchOnline" checked onchange="cambiarConexion(this.checked)">
+                        <label class="form-check-label fw-bold text-success" id="lblConexion" for="switchOnline">🌐 ONLINE</label>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container-fluid px-4 py-4">
+            <!-- Contenedor de Notificaciones (Toasts) -->
+            <div id="toastContainer" class="position-fixed top-0 end-0 p-3" style="z-index: 1050;"></div>
+
+            <!-- KPIs -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card bg-white h-100 border-start border-4 border-info shadow-sm">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-muted mb-1">Cola de Llegadas (FIFO)</h6>
+                                <h2 class="mb-0 fw-bold" id="cntCola">0</h2>
+                            </div>
+                            <i class="bi bi-inbox fs-1 text-info opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-white h-100 border-start border-4 border-warning shadow-sm">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-muted mb-1">Cola Offline (Reintentos)</h6>
+                                <h2 class="mb-0 fw-bold" id="cntOffline">0</h2>
+                            </div>
+                            <i class="bi bi-wifi-off fs-1 text-warning opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-white h-100 border-start border-4 border-danger shadow-sm">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-muted mb-1">Pila de Reversas (LIFO)</h6>
+                                <h2 class="mb-0 fw-bold" id="cntPila">0</h2>
+                            </div>
+                            <i class="bi bi-arrow-counterclockwise fs-1 text-danger opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Formulario de Registro -->
+                <div class="col-lg-4 mb-4">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
+                            <h5 class="fw-bold"><i class="bi bi-plus-circle text-danger me-2"></i> Nueva Transferencia</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="form-label text-muted small fw-bold">Código Operación</label>
+                                <input type="text" id="codigo" class="form-control" placeholder="Ej. OP-10023">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-muted small fw-bold">Cuenta Origen</label>
+                                <input type="text" id="origen" class="form-control" placeholder="CTA-XXX">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-muted small fw-bold">Cuenta Destino</label>
+                                <input type="text" id="destino" class="form-control" placeholder="CTA-YYY">
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-6">
+                                    <label class="form-label text-muted small fw-bold">Entidad</label>
+                                    <select id="entidad" class="form-select">
+                                        <option value="">...</option>
+                                        <option value="Yape">Yape</option>
+                                        <option value="Plin">Plin</option>
+                                        <option value="Caja Arequipa">Caja Arequipa</option>
+                                        <option value="BCP">BCP</option>
+                                    </select>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label text-muted small fw-bold">Monto (S/)</label>
+                                    <input type="number" id="monto" class="form-control" step="0.1">
+                                </div>
+                            </div>
+                            <button class="btn btn-danger w-100 py-2" onclick="registrar()">
+                                <i class="bi bi-send me-2"></i> Encolar Operación
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Acciones y Tabla -->
+                <div class="col-lg-8">
+                    <div class="card shadow-sm border-0 mb-4">
+                        <div class="card-body d-flex flex-wrap gap-2">
+                            <button class="btn btn-outline-primary" onclick="simularPico()"><i class="bi bi-lightning-charge"></i> Simular Pico (15)</button>
+                            <button class="btn btn-outline-success" onclick="procesar()"><i class="bi bi-play-fill"></i> Procesar Siguiente</button>
+                            <button class="btn btn-outline-warning" onclick="revertir()"><i class="bi bi-arrow-return-left"></i> Revertir Último</button>
+                        </div>
+                    </div>
+
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-white border-bottom-0 pt-4 pb-2 d-flex justify-content-between align-items-center">
+                            <h5 class="fw-bold mb-0"><i class="bi bi-list-task text-info me-2"></i> Monitoreo de Cola Principal</h5>
+                            <span class="badge bg-light text-dark border">FIFO</span>
+                        </div>
+                        <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light sticky-top">
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Código</th>
+                                        <th>Entidad Dest.</th>
+                                        <th>Monto</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablaCola"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="js/modelos.js"></script>
+<script src="js/estructuras.js"></script>
+<script src="js/gestor.js"></script>
+<script src="js/operaciones.js"></script>
+</body>
+</html>
