@@ -31,9 +31,17 @@ const MIME = {
 const server = http.createServer((req, res) => {
   try {
     let urlPath = decodeURIComponent(req.url.split('?')[0]);
+
+    // Endpoint sencillo para comprobaciones de salud de la plataforma.
+    if (urlPath === '/health' || urlPath === '/healthz') {
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ status: 'ok' }));
+      return;
+    }
+
     if (urlPath === '/') urlPath = '/index.html';
 
-    const filePath = path.normalize(path.join(ROOT, urlPath));
+    const filePath = path.resolve(ROOT, `.${urlPath}`);
 
     // Protección contra path traversal (../../etc/passwd).
     if (!filePath.startsWith(ROOT + path.sep) && filePath !== ROOT) {

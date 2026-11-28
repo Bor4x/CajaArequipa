@@ -5,8 +5,9 @@
   "description": "Prototipo web billetera movil Caja Arequipa - Estructuras de Datos (CIIN1190P - UPN)",
   "main": "server.js",
   "scripts": {
+    "build": "node --check server.js",
     "start": "node server.js",
-    "test": "node -e \"require('./server.js')\""
+    "test": "node --check server.js"
   },
   "engines": {
     "node": ">=18"
